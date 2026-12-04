@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="da">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Er der spins på fredag?</title>
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			min-height: 100vh;
+			margin: 0;
+			padding: 24px;
+			background: #000;
+			color: #fff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex-direction: column;
+			font-family: Arial, sans-serif;
+			text-align: center;
+		}
+
+		h1 {
+			margin: 0 0 24px;
+			font-family: serif;
+			font-size: clamp(2rem, 8vw, 3rem);
+			font-weight: normal;
+		}
+
+		#date {
+			margin: 0 0 16px;
+			font-size: 1.25rem;
+		}
+
+		#answer {
+			margin: 0 0 24px;
+			font-size: clamp(3rem, 14vw, 5rem);
+			font-weight: bold;
+		}
+
+		.yes {
+			color: #00ff00;
+		}
+
+		.no {
+			color: #ff0000;
+		}
+
+		a {
+			color: #fff;
+		}
+	</style>
+</head>
+
+<body>
+	<main>
+		<h1>Er der spins på fredag?</h1>
+		<p id="date"></p>
+		<p id="answer" aria-live="polite"></p>
+		<a href="index.html">Tilbage til lykkehjulet</a>
+	</main>
+
+	<script>
+		const today = new Date();
+		const daysUntilFriday = (5 - today.getDay() + 7) % 7;
+		const friday = new Date(today.getFullYear(), today.getMonth(), today.getDate() + daysUntilFriday);
+		const hasSpins = friday.getDate() <= 7;
+
+		document.getElementById('date').textContent = friday.toLocaleDateString('da-DK', {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long'
+		});
+
+		const answer = document.getElementById('answer');
+		answer.textContent = hasSpins ? 'Ja da!' : 'Nej';
+		answer.classList.add(hasSpins ? 'yes' : 'no');
+	</script>
+</body>
+
+</html>
