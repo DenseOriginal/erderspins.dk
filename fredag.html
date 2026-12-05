@@ -11,58 +11,164 @@
 		}
 
 		body {
-			min-height: 100vh;
 			margin: 0;
-			padding: 24px;
-			background: #000;
-			color: #fff;
+			padding: 0;
+			background-color: #000000;
 			display: flex;
 			align-items: center;
-			justify-content: center;
 			flex-direction: column;
+			min-height: 100vh;
 			font-family: Arial, sans-serif;
-			text-align: center;
+			color: white;
 		}
 
 		h1 {
-			margin: 0 0 24px;
-			font-family: serif;
-			font-size: clamp(2rem, 8vw, 3rem);
+			font-size: 36pt;
+			margin-top: 10vh;
+			margin-bottom: 8px;
 			font-weight: normal;
+			font-family: serif;
+			text-align: center;
 		}
 
 		#date {
-			margin: 0 0 16px;
-			font-size: 1.25rem;
+			margin: 0;
+			text-align: center;
 		}
 
-		#answer {
-			margin: 0 0 24px;
-			font-size: clamp(3rem, 14vw, 5rem);
-			font-weight: bold;
+		.friday-link {
+			margin: 24px 0;
+			color: white;
+			font-size: 16px;
 		}
 
-		.yes {
-			color: #00ff00;
+		:root {
+			--_items: 12;
 		}
 
-		.no {
-			color: #ff0000;
+		.container {
+			width: min(90vw, 500px);
+			margin-top: 20px;
+			position: relative;
+
+			&::after {
+				content: '';
+				position: absolute;
+				top: 0;
+				right: 50%;
+				transform: translate(50%, -70%);
+				width: 0;
+				height: 0;
+				border-left: 10px solid transparent;
+				border-right: 10px solid transparent;
+				border-top: 30px solid white;
+				z-index: 10;
+			}
 		}
 
-		a {
-			color: #fff;
+		.overflow-container {
+			width: 100%;
+			overflow: hidden;
+		}
+
+		.wheel-of-fortune {
+			--rotation: 0deg;
+			--offset: 0deg;
+
+			width: 100%;
+			transition: 5s all ease-out;
+			transform: rotate(calc(var(--rotation) + var(--offset)));
+			border: 3px solid black;
+			border-radius: 50%;
+			overflow: hidden;
+
+			@starting-style {
+				--rotation: 3000deg;
+			}
+		}
+
+		.segments {
+			all: unset;
+			aspect-ratio: 1 / 1;
+			background: black;
+			container-type: inline-size;
+			direction: ltr;
+			display: grid;
+			place-content: center end;
+			width: 100%;
+			clip-path: inset(0 0 0 0 round 50%);
+			position: relative;
+		}
+
+		li.segment {
+			box-sizing: border-box;
+			align-content: center;
+			background-color: black;
+			clip-path: polygon(-2px 50%, 100% 0, 101% 100%);
+			display: grid;
+			font-size: 4cqi;
+			grid-area: 1 / -1;
+			aspect-ratio: 1/calc(2*tan(181deg/var(--_items)));
+			list-style: none;
+			padding-right: 1ch;
+			text-align: right;
+			rotate: calc(360deg / var(--_items) * calc(var(--_idx) - 1));
+			transform-origin: center left;
+			width: 50cqi;
+			background-color: red;
+
+			&.ja {
+				background-color: green;
+			}
+		}
+
+		div.line {
+			background: black;
+			grid-area: 1 / -1;
+			height: 3px;
+			list-style: none;
+			transform: rotate(calc(360deg / var(--_items) * calc(var(--__idx) - 1) + (180deg / var(--_items))));
+			width: 110%;
+			position: absolute;
+			top: calc(50% - 1.5px);
+			left: -5%;
 		}
 	</style>
 </head>
 
 <body>
-	<main>
-		<h1>Er der spins på fredag?</h1>
-		<p id="date"></p>
-		<p id="answer" aria-live="polite"></p>
-		<a href="index.html">Tilbage til lykkehjulet</a>
-	</main>
+	<h1>Er der spins på fredag?</h1>
+	<p id="date"></p>
+
+	<div class="container">
+		<div class="overflow-container">
+			<div class="wheel-of-fortune" id="wheel-of-fortune">
+				<ul class="segments">
+					<li class="segment" style="--_idx: 1;">Nej</li>
+					<li class="segment" style="--_idx: 2;">Måske imorgen</li>
+					<li class="segment" style="--_idx: 3;">Ikke idag</li>
+					<li class="segment" style="--_idx: 4;">...</li>
+					<li class="segment" style="--_idx: 5;">Prøv igen senere</li>
+					<li class="segment" style="--_idx: 6;">Nope</li>
+					<li class="segment" style="--_idx: 7;">Hmmmm, nej</li>
+					<li class="segment ja" style="--_idx: 12;">Ja da!</li>
+					<li class="segment" style="--_idx: 8;">Nada</li>
+					<li class="segment" style="--_idx: 9;">Desværre ikke</li>
+					<li class="segment" style="--_idx: 10;">Nah</li>
+					<li class="segment" style="--_idx: 11;">Nix</li>
+				</ul>
+
+				<div class="line" style="--__idx: 1"></div>
+				<div class="line" style="--__idx: 2"></div>
+				<div class="line" style="--__idx: 3"></div>
+				<div class="line" style="--__idx: 4"></div>
+				<div class="line" style="--__idx: 5"></div>
+				<div class="line" style="--__idx: 6"></div>
+			</div>
+		</div>
+	</div>
+
+	<a class="friday-link" href="index.html">Tilbage til hovedsiden</a>
 
 	<script>
 		const today = new Date();
@@ -76,9 +182,16 @@
 			month: 'long'
 		});
 
-		const answer = document.getElementById('answer');
-		answer.textContent = hasSpins ? 'Ja da!' : 'Nej';
-		answer.classList.add(hasSpins ? 'yes' : 'no');
+		const noOffsets = [
+			0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 330
+		];
+
+		const yesOffset = 300;
+		const offset = hasSpins ?
+			yesOffset :
+			noOffsets[Math.floor(Math.random() * noOffsets.length)];
+
+		document.getElementById('wheel-of-fortune').style.setProperty('--offset', offset + 'deg');
 	</script>
 </body>
 
